@@ -51,12 +51,9 @@ public class StatusCheckFunction {
         for (Map.Entry<String, String> service : SERVICES.entrySet()) {
             String name = service.getKey();
             String url = service.getValue();
+            long start = System.nanoTime();
             boolean isUp = checkUrl(url);
-            long responseTime = -1;
-
-            long start = System.currentTimeMillis();
-            isUp = checkUrl(url);
-            responseTime = System.currentTimeMillis() - start;
+            long responseTime = (System.nanoTime() - start) / 1_000_000;
 
             // PartitionKey groups rows by service name.
             // RowKey is unique per check (timestamp, reversed so newest sorts first).
@@ -78,20 +75,22 @@ public class StatusCheckFunction {
     }
 
     /**
-     * Makes an HTTP HEAD request and returns true if the response code is < 400.
+     * Makes an HTTP GET request and returns true if the response code is < 400.
      */
     private boolean checkUrl(String urlString) {
+        HttpURLConnection conn = null;
         try {
             URL url = new URL(urlString);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
             int responseCode = conn.getResponseCode();
-            conn.disconnect();
             return responseCode < 400;
         } catch (Exception e) {
             return false;
+        } finally {
+            if (conn != null) conn.disconnect();
         }
     }
 }
