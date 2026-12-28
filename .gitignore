@@ -1,0 +1,23 @@
+# Azure Functions local settings may contain storage keys
+local.settings.json
+local.settings.*.json
+!local.settings.json.example
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# Maven build output
+target/
+*.class
+
+# Local development tools
+.idea/
+.vscode/
+*.iml
+
+# Logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db
